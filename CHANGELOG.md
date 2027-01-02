@@ -10,7 +10,7 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 - `POST /v1/responses` now supports `"stream": true`, with the events of OpenAI's Responses API.
 - `POST /v1/messages`, a first version of Anthropic's Messages API for text: `messages`, `system`,
-  `max_tokens`, `temperature` and `top_p`. Streaming, tools and anything else give a 400 that names it.
+  `max_tokens`, `temperature`, `top_p` and `stream`. Tools and anything else give a 400 that names it.
 - Client routes also accept the API key in the `x-api-key` header.
 
 ### Fixed
