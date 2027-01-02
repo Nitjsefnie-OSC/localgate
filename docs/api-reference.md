@@ -192,15 +192,17 @@ print(message.content[0].text)
 | Field | Notes |
 |---|---|
 | `model` | As for chat, aliases included |
-| `messages` | Required. The roles are `user` and `assistant`. The content is a string or a list of `text` blocks, which are joined with an empty line between them |
+| `messages` | Required. The roles are `user` and `assistant`. The content is a string or a list of `text` blocks, which are joined with an empty line between them, and of `tool_use` (assistant) and `tool_result` (user) blocks |
 | `system` | A string or a list of `text` blocks, sent as the first system message |
 | `max_tokens` | Optional here. The key's own `max_tokens` cap still applies |
 | `temperature` | `0` to `2` |
 | `top_p` | Above `0`, up to `1` |
 | `stream` | `true` sends the reply as events while it is generated |
+| `tools` | Tools that the client runs, with `name`, `input_schema` and optionally `description` and `strict` |
+| `tool_choice` | `auto`, `any`, `tool` or `none`, also with `disable_parallel_tool_use`. Whether the model then has to call a tool is up to the backend: Ollama ignores everything but `none` |
 
-The reply is a `message` object. `stop_reason` is `max_tokens` if the token limit cut the text off,
-otherwise `end_turn`. `usage` has `input_tokens` and `output_tokens`; the two counts for Anthropic's
+The reply is a `message` object. `stop_reason` is `max_tokens` if the token limit cut the reply off,
+`tool_use` if the model called a tool, otherwise `end_turn`. `usage` has `input_tokens` and `output_tokens`; the two counts for Anthropic's
 prompt cache are always `0`.
 
 With `"stream": true` the reply arrives as Server-Sent Events with the names and the order of
@@ -208,9 +210,14 @@ Anthropic's API, from `message_start` to `message_stop`. The `input_tokens` in `
 localgate's own count; `message_delta`, near the end, has the backend's. When the backend fails
 midway, the last event is `error`, and there is no `message_stop`.
 
-Only text is supported so far. Any other field, such as `tools` or `stop_sequences`, gives a 400
-that names it, and so does an image or a tool call in `messages`. Fields that are `null`,
-`false`, empty or `{"type": "disabled"}` count as not sent. `metadata` and `cache_control` are ignored.
+A model can call a tool with arguments that aren't a JSON object. That is an `api_error` with the
+status 502, or the last event of a stream. A call that the token limit cut off is left out of the
+reply; a stream has already sent its beginning.
+
+Any other field, such as `stop_sequences`, gives a 400 that names it, and so does an image in
+`messages` or a tool that Anthropic's servers run, such as `web_search_20250305`. Fields
+that are `null`, `false`, empty or `{"type": "disabled"}` count as not sent. `metadata` and
+`cache_control` are ignored.
 
 Errors have the statuses of the [table above](#errors) and Anthropic's shape:
 

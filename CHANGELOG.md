@@ -10,6 +10,8 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 - `POST /v1/messages` now supports `"stream": true`, with the events of Anthropic's Messages API.
 - `localgate whoami --json` and `localgate health --json`, for scripts. The API key is never printed.
+- `POST /v1/messages` supports the client's own tools: `tools`, `tool_choice`, and `tool_use` and
+  `tool_result` blocks, also with `"stream": true`.
 
 ### Fixed
 
